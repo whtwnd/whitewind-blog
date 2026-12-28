@@ -54,7 +54,7 @@ const AllowedHosts: Set<string> = new Set([
 
 const recursiveScriptDetector = (node: Element, scripts: string[]): boolean => {
   if (isJavaScript(node)) {
-    const src = node.properties.src as string | undefined
+    const src = node.properties.src
     if (src === undefined) {
       return false
     }

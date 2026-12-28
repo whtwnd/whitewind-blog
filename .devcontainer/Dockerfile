@@ -26,8 +26,11 @@ RUN chown -R vscode /go
 
 # lexgen (for golang) setup
 RUN <<EOF
+set -e
 git clone https://github.com/bluesky-social/indigo.git
 cd indigo
+# pinned to the version in cmd/go.mod (latest indigo needs a newer Go)
+git checkout c9117c4a0f11
 go build ./cmd/lexgen
 chmod a+x lexgen
 mv lexgen /usr/local/bin/lexgen
