@@ -1,6 +1,8 @@
 import ResolvePDS from '@/services/PDSResolver'
+import { publicFetch } from '@/services/publicFetch'
 import { notFound } from 'next/navigation'
 import { NextRequest, NextResponse } from 'next/server'
+import { Readable } from 'node:stream'
 
 // image cache
 export async function GET (request: NextRequest): Promise<NextResponse> {
@@ -16,21 +18,27 @@ export async function GET (request: NextRequest): Promise<NextResponse> {
     throw new Error()
   }
 
-  // const client = createClient(pds)
-  // const result = await client.com.atproto.sync.getBlob({ did, cid })
-  const response = await fetch(`https://${pds}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=${cid}`)
+  const url = new URL(`https://${pds}/xrpc/com.atproto.sync.getBlob`)
+  url.searchParams.set('did', did)
+  url.searchParams.set('cid', cid)
+  const response = await publicFetch(url)
+
+  const contentType = response.headers['content-type']
+  if (response.statusCode !== 200 || contentType === undefined) {
+    response.destroy()
+    notFound()
+  }
 
   const headers = new Headers()
-  const contentType = response.headers.get('Content-Type') ?? response.headers.get('content-type')
-  if (contentType === null) {
-    notFound()
-  }
   headers.set('Content-Type', contentType)
-
-  const reader = await response.body
-  if (reader === undefined) {
-    notFound()
+  // Blobs are arbitrary user uploads served from our origin:
+  // never let them run scripts or be sniffed as another type
+  headers.set('Content-Security-Policy', "default-src 'none'; sandbox")
+  headers.set('X-Content-Type-Options', 'nosniff')
+  const contentEncoding = response.headers['content-encoding']
+  if (contentEncoding !== undefined) {
+    headers.set('Content-Encoding', contentEncoding)
   }
 
-  return new NextResponse(reader, { status: 200, statusText: 'OK', headers })
+  return new NextResponse(Readable.toWeb(response) as ReadableStream, { status: 200, statusText: 'OK', headers })
 }
