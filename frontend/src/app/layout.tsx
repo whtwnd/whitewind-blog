@@ -9,6 +9,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics'
 import { Suspense, type JSX } from 'react'
 import '@/app/globals.css'
 import { TailwindIndicator } from '@/components/TailwindIndicator'
+import { ShutdownBanner } from '@/components/ShutdownBanner'
 import Script from 'next/script'
 import { headers } from 'next/headers'
 import { GA_TAG_ID } from '@/libs/gtag'
@@ -64,6 +65,7 @@ export default async function RootLayout (
     <AppRouterCacheProvider>
       <ThemeProvider theme={lightTheme}>
         <CssBaseline />
+        <ShutdownBanner />
         {children}
         <TailwindIndicator />
         <ProgressBarWrapper />
