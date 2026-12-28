@@ -15,10 +15,17 @@
 			"version": "lts",
 			"pnpmVersion": "latest",
 			"nvmVersion": "latest"
-		}
+		},
+		"ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
 	},
-	"postCreateCommand": "export SHELL=/usr/bin/bash && pnpm setup && export PNPM_HOME=/home/vscode/.local/share/pnpm && export PATH=$PNPM_HOME:$PATH && pnpm install -g @atproto/lex-cli prettier",
+	"postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && export SHELL=/usr/bin/bash && pnpm setup && export PNPM_HOME=/home/vscode/.local/share/pnpm && export PATH=$PNPM_HOME:$PATH && pnpm install -g @atproto/lex-cli prettier",
 	"workspaceFolder": "/workspaces",
+	"mounts": [
+		"source=claude-code-config,target=/home/vscode/.claude,type=volume"
+	],
+	"containerEnv": {
+		"CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+	},
 	"customizations": {
 		"vscode": {
 			"extensions": [
