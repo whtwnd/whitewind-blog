@@ -46,7 +46,6 @@
     "github-markdown-css": "^5.9.0",
     "hast-util-is-javascript": "^3.0.1",
     "highlight.js": "^11.13.0",
-    "html-react-parser": "^5.2.17",
     "jotai": "^2.20.3",
     "multiformats": "^13.4.2",
     "next": "15.5.31",
